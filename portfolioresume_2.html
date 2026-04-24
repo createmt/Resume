@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mithun Paul | Portfolio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#070710;
+  --glass:rgba(255,255,255,0.05);
+  --pink:#ff0080;
+  --cyan:#00f5ff;
+  --indigo:#4f46e5;
+  --amber:#ffb300;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* Noise overlay */
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:url('https://grainy-gradients.vercel.app/noise.svg');
+  opacity:.05;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(var(--pink),var(--cyan));
+  border-radius:10px;
+}
+
+/* Canvas */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+}
+
+/* Loader */
+#loader{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  z-index:9999;
+}
+.loader-text{
+  font-family:'Syne';
+  font-size:50px;
+}
+.loader-bar{
+  width:200px;height:5px;background:#222;margin-top:20px;
+}
+.loader-fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--pink),var(--cyan));
+  animation:load 2s forwards;
+}
+@keyframes load{to{width:100%}}
+
+/* Navbar */
+nav{
+  position:fixed;
+  top:-80px;
+  width:100%;
+  padding:15px 40px;
+  display:flex;
+  justify-content:space-between;
+  backdrop-filter:blur(12px);
+  background:var(--glass);
+  transition:.6s;
+  z-index:100;
+}
+nav.show{top:0}
+nav a{
+  margin-left:20px;
+  text-decoration:none;
+  color:#fff;
+  position:relative;
+}
+nav a::after{
+  content:'';
+  position:absolute;
+  bottom:-5px;
+  left:0;
+  width:0;height:2px;
+  background:var(--cyan);
+  transition:.3s;
+}
+nav a:hover::after{width:100%}
+
+/* Hero */
+.hero{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:120px 10%;
+  flex-wrap:wrap;
+}
+
+h1{
+  font-family:'Syne';
+  font-size:70px;
+  background:linear-gradient(90deg,var(--pink),var(--cyan),var(--amber));
+  background-size:200%;
+  -webkit-background-clip:text;
+  color:transparent;
+  animation:shine 6s linear infinite;
+}
+@keyframes shine{to{background-position:200%}}
+
+.btn{
+  margin-top:20px;
+  padding:10px 20px;
+  border:1px solid var(--cyan);
+  background:transparent;
+  color:#fff;
+  cursor:pointer;
+}
+
+/* 3D Card */
+.card{
+  width:260px;
+  height:260px;
+  background:var(--glass);
+  border-radius:20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  transition:transform .2s;
+  transform-style:preserve-3d;
+}
+
+/* Sections */
+section{padding:100px 10%}
+
+/* Reveal animations */
+.reveal{
+  opacity:0;
+  transform:translateY(40px);
+  transition:1s;
+}
+.reveal.active{
+  opacity:1;
+  transform:none;
+}
+
+/* Skills */
+.bar{
+  height:8px;
+  background:#222;
+  overflow:hidden;
+}
+.bar span{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--pink),var(--cyan));
+}
+
+/* Tech chips */
+.chips{
+  margin-top:20px;
+}
+.chip{
+  display:inline-block;
+  padding:6px 12px;
+  margin:5px;
+  border:1px solid #333;
+  border-radius:20px;
+  transition:.3s;
+}
+.chip:hover{
+  transform:translateY(-5px);
+  border-color:var(--cyan);
+}
+
+/* Timeline */
+.timeline{
+  border-left:3px solid var(--pink);
+  padding-left:20px;
+}
+
+/* Projects */
+.projects{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+.project{
+  padding:20px;
+  border:1px solid #222;
+  position:relative;
+  overflow:hidden;
+}
+.project::before{
+  content:'';
+  position:absolute;
+  top:0;left:-100%;
+  width:100%;height:3px;
+  background:linear-gradient(90deg,var(--pink),var(--cyan));
+}
+.project:hover::before{
+  left:100%;
+  transition:1s;
+}
+
+/* Marquee */
+.marquee{
+  overflow:hidden;
+  white-space:nowrap;
+}
+.marquee span{
+  display:inline-block;
+  animation:scroll 10s linear infinite;
+}
+@keyframes scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-100%)}
+}
+
+/* Contact ripple */
+.avatar{
+  width:120px;height:120px;
+  border-radius:50%;
+  background:var(--glass);
+  position:relative;
+}
+.avatar::before,
+.avatar::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border:2px solid var(--cyan);
+  border-radius:50%;
+  animation:ripple 2s infinite;
+}
+.avatar::after{animation-delay:1s}
+
+@keyframes ripple{
+  from{transform:scale(1);opacity:1}
+  to{transform:scale(1.8);opacity:0}
+}
+
+/* Cursor */
+.cursor{
+  width:8px;height:8px;
+  background:var(--cyan);
+  border-radius:50%;
+  position:fixed;
+  pointer-events:none;
+}
+.ring{
+  width:30px;height:30px;
+  border:1px solid var(--pink);
+  border-radius:50%;
+  position:fixed;
+  pointer-events:none;
+}
+
+/* Responsive */
+@media(max-width:768px){
+  h1{font-size:40px}
+  .hero{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<div id="loader">
+  <div class="loader-text">MP</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<canvas id="bg"></canvas>
+
+<div class="cursor"></div>
+<div class="ring"></div>
+
+<nav id="nav">
+  <div>Mithun Paul</div>
+  <div>
+    <a href="#skills">Skills</a>
+    <a href="#exp">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="reveal">
+    <p>Available for Work</p>
+    <h1>Mithun Paul</h1>
+    <p>Production Clerk</p>
+    <button class="btn">Hire Me</button>
+  </div>
+
+  <div class="card" id="card">
+    <h2>MP</h2>
+    <p>Production Clerk</p>
+    <small>3+ Years</small>
+  </div>
+</section>
+
+<section id="skills" class="reveal">
+  <h2>Skills</h2>
+
+  <p>MS Office</p>
+  <div class="bar"><span data-width="90%"></span></div>
+
+  <p>Tally ERP</p>
+  <div class="bar"><span data-width="85%"></span></div>
+
+  <p>Oracle ERP</p>
+  <div class="bar"><span data-width="80%"></span></div>
+
+  <div class="chips">
+    <span class="chip">MS Office</span>
+    <span class="chip">Tally</span>
+    <span class="chip">Oracle ERP</span>
+    <span class="chip">Accounting</span>
+  </div>
+</section>
+
+<section id="exp" class="reveal">
+  <h2>Experience</h2>
+  <div class="timeline">
+    <h3>Production Clerk</h3>
+    <p>Vijay Shree Textiles Pvt. Ltd. (2020-Present)</p>
+    <p>Accounting, invoicing, stock management</p>
+  </div>
+
+  <div class="marquee">
+    <span>VIJAY SHREE TEXTILES • VIJAY SHREE TEXTILES • VIJAY SHREE TEXTILES •</span>
+  </div>
+</section>
+
+<section id="projects" class="reveal">
+  <h2>Projects</h2>
+  <div class="projects">
+    <div class="project">📊 Inventory System (Tally)</div>
+    <div class="project">📄 Invoice Automation</div>
+    <div class="project">📦 Stock Tracking</div>
+  </div>
+</section>
+
+<section id="contact" class="reveal">
+  <h2>Contact</h2>
+  <div style="display:flex;gap:40px;flex-wrap:wrap">
+    <div>
+      <p>Email: paulmithun37@gmail.com</p>
+      <p>Phone: 8910383623</p>
+      <p>Location: Howrah</p>
+    </div>
+
+    <div class="avatar"></div>
+  </div>
+</section>
+
+<script>
+// Loader + nav
+setTimeout(()=>{
+  loader.style.display="none";
+  nav.classList.add("show");
+},2000);
+
+// Cursor
+const c=document.querySelector('.cursor');
+const r=document.querySelector('.ring');
+
+document.addEventListener('mousemove',e=>{
+  c.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+  r.style.transform=`translate(${e.clientX}px,${e.clientY}px)`;
+});
+
+// 3D tilt
+const card=document.getElementById("card");
+card.addEventListener("mousemove",e=>{
+  let rect=card.getBoundingClientRect();
+  let x=(e.clientX-rect.left)/rect.width-.5;
+  let y=(e.clientY-rect.top)/rect.height-.5;
+  card.style.transform=`rotateX(${y*-20}deg) rotateY(${x*20}deg)`;
+});
+card.addEventListener("mouseleave",()=>card.style.transform="");
+
+// Reveal + skill animation
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('active');
+
+      e.target.querySelectorAll('.bar span').forEach(bar=>{
+        bar.style.width=bar.dataset.width;
+      });
+    }
+  });
+});
+
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// Particles
+const canvas=document.getElementById('bg');
+const ctx=canvas.getContext('2d');
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let p=[];
+for(let i=0;i<80;i++){
+  p.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,dx:Math.random()-0.5,dy:Math.random()-0.5});
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  p.forEach(a=>{
+    a.x+=a.dx;
+    a.y+=a.dy;
+
+    ctx.fillStyle="white";
+    ctx.fillRect(a.x,a.y,2,2);
+
+    p.forEach(b=>{
+      let d=Math.hypot(a.x-b.x,a.y-b.y);
+      if(d<100){
+        ctx.strokeStyle="rgba(0,255,255,0.1)";
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);
+        ctx.lineTo(b.x,b.y);
+        ctx.stroke();
+      }
+    });
+  });
+
+  requestAnimationFrame(animate);
+}
+animate();
+
+</script>
+
+</body>
+</html>
